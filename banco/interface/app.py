@@ -9,7 +9,7 @@ from banco.banco24h import Banco24H
 from banco.interface import tema
 from banco.interface.componentes import (
     Avatar, Botao, Campo, Cartao, CirculoSucesso, Divisor, ItemMenu, Segmentado,
-    desenhar_marca, desenhar_simbolo, icone_janela,
+    SeloInstitucional, desenhar_marca, desenhar_simbolo, icone_janela,
     Selo, Toast, animar, aplicar_mascara, depois, encurtar, gradiente, limpar,
     mascara_moeda, mascarar_cantos, medir, nome_curto, quebrar_texto,
     retangulo_arredondado, rotulo, suave_forte, tremer, valor_digitado)
@@ -124,7 +124,8 @@ class PainelMarca(tk.Canvas):
         p = S(48)
         d = S(48)
         desenhar_marca(self, p, p + d / 2, d, "#FFFFFF", CORES["primaria"], "#FFFFFF",
-                       "#FFD0D7")
+                       "#FFD0D7", externo=misturar(CORES["grad_inicio"], CORES["grad_fim"],
+                                                   (p + d / 2) / h))
 
         largura = w - 2 * p
         y = h * 0.34
@@ -158,7 +159,29 @@ class TelaEntrada(tk.Frame):
         direita = tk.Frame(self, bg=CORES["superficie"])
         direita.place(relx=0.42, rely=0, relwidth=0.58, relheight=1)
         self.form = tk.Frame(direita, bg=CORES["superficie"])
-        self.form.place(relx=0.5, rely=0.5, anchor="center", width=S(largura_form))
+        # um pouco acima do centro, para deixar espaço ao brasão no rodapé
+        self.form.place(relx=0.5, rely=0.5, y=-S(40), anchor="center",
+                        width=S(largura_form))
+        self.selo = SeloInstitucional(direita)
+        self.selo.place(relx=0.5, rely=1.0, y=-S(24), anchor="s")
+        direita.bind("<Configure>", lambda e: self.after_idle(self._ajustar_selo), add="+")
+        self.form.bind("<Configure>", lambda e: self.after_idle(self._ajustar_selo), add="+")
+        depois(self, 700, self._ajustar_selo)  # confere de novo após a animação de entrada
+
+    def _ajustar_selo(self):
+        """Esconde o brasão se a janela for baixa demais e ele cobrir o formulário."""
+        try:
+            direita = self.form.master
+            fim_form = self.form.winfo_y() + self.form.winfo_height()
+            topo_selo = direita.winfo_height() - S(24) - self.selo.winfo_reqheight()
+        except tk.TclError:
+            return
+        if direita.winfo_height() <= 1 or self.form.winfo_height() <= 1:
+            return  # tela ainda sendo montada
+        if fim_form + S(12) > topo_selo:
+            self.selo.place_forget()
+        elif not self.selo.winfo_ismapped():
+            self.selo.place(relx=0.5, rely=1.0, y=-S(24), anchor="s")
 
 
 class TelaLogin(TelaEntrada):
@@ -527,7 +550,9 @@ class CartaoSaldo(tk.Canvas):
         self.create_text(p + medir(f_rot, "Saldo disponível") + S(12), y_rot, anchor="w",
                          text=ic, font=fi, fill="#FFFFFF", tags="olho")
         ds = S(28)
-        desenhar_simbolo(self, w - p - ds, y_rot - ds / 2, ds, "#FFFFFF", CORES["primaria"])
+        desenhar_simbolo(self, w - p - ds, y_rot - ds / 2, ds, "#FFFFFF", CORES["primaria"],
+                         externo=misturar(CORES["grad_inicio"], CORES["grad_fim"],
+                                          (w - p - ds / 2) / w))
         self.create_text(w - p - ds - S(10), y_rot, anchor="e", text="Fabrício",
                          fill="#FFFFFF", font=fonte(11, "bold"))
         self.create_text(p, h * 0.45, anchor="w", text="", fill="#FFFFFF",

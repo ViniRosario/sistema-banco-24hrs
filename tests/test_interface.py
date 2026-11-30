@@ -3,6 +3,7 @@
 O teste de fumaça abre a janela de verdade. Em computadores sem tela
 (ex.: servidor de integração contínua) ele é pulado automaticamente.
 """
+import os
 import tempfile
 import tkinter as tk
 import unittest
@@ -68,6 +69,33 @@ class TestAuxiliares(unittest.TestCase):
         self.assertEqual(_posicao_apos_digitos("529.982.247-25", 99), 14)
 
 
+class TestLogo(unittest.TestCase):
+    def test_camadas_dentro_do_quadro(self):
+        from banco.interface import logo
+        for papel, poligono in logo.camadas():
+            self.assertIn(papel, ("traco", "fundo"))
+            for x, y in poligono:
+                self.assertTrue(0 <= x <= 100 and 0 <= y <= 100, (x, y))
+
+    def test_versao_pequena_tem_menos_detalhes(self):
+        from banco.interface import logo
+        self.assertLess(len(logo.camadas(detalhes=False)), len(logo.camadas()))
+
+    def test_rasterizar(self):
+        from banco.interface import logo
+        px = logo.rasterizar(32, "#FFFFFF", "#C8102E")
+        self.assertEqual((len(px), len(px[0])), (32, 32))
+        self.assertIsNone(px[0][0])                     # canto transparente
+        self.assertEqual(px[16][2], (0xC8, 0x10, 0x2E))  # fundo vermelho
+        self.assertIn((255, 255, 255), {c for linha in px for c in linha})  # cachorro
+
+    def test_svg(self):
+        from banco.interface import logo
+        texto = logo.svg()
+        self.assertTrue(texto.startswith("<svg") and texto.endswith("</svg>"))
+        self.assertEqual(texto.count("<polygon"), len(logo.camadas()))
+
+
 def _tem_tela():
     try:
         raiz = tk.Tk()
@@ -105,6 +133,15 @@ class TestTelas(unittest.TestCase):
 
     def tela(self):
         return self.app._tela
+
+    def test_brasao_da_uesc_carrega_reduzido(self):
+        from banco.interface.componentes import ARQUIVO_BRASAO, imagem_brasao
+        if not os.path.exists(ARQUIVO_BRASAO):
+            self.skipTest("arquivo do brasão não encontrado")
+        img = imagem_brasao(self.app, 64, "#FFFFFF")
+        self.assertIsNotNone(img)
+        self.assertEqual(img.height(), 64)
+        self.assertLess(img.width(), 64)  # o brasão é mais alto que largo
 
     def test_fluxo_completo(self):
         # login com campos vazios mostra erro e não entra

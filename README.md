@@ -97,6 +97,17 @@ python -m unittest tests.test_banco24h -v
 Os testes usam pastas temporárias, então **não mexem nos seus dados** em `dados/`.
 O teste que abre a janela é pulado automaticamente em computadores sem tela.
 
+## Identidade visual
+
+- **Logo:** o cachorro Fabrício, que dá nome ao banco. O desenho é vetorial e fica em
+  `banco/interface/logo.py`. Versões prontas para usar fora do programa (slides,
+  relatório) estão em `docs/logo.svg`, `docs/logo.png` e nas variações `logo-branco`.
+- **Brasão da UESC:** aparece no rodapé das telas de login e cadastro, junto com o nome
+  da universidade, indicando que este é um projeto acadêmico da UESC. A imagem fica em
+  `banco/interface/assets/brasao_uesc.png` e é reduzida com suavização quando o
+  programa abre. Se a janela ficar baixa demais, o rodapé se esconde para não cobrir
+  o formulário.
+
 ## Estrutura do projeto
 
 ```
@@ -113,9 +124,12 @@ sistema-banco-24h/
 │   └── interface/
 │       ├── app.py              # telas (login, cadastro, início, operações...)
 │       ├── componentes.py      # botões, campos, cartões, animações
-│       └── tema.py             # cores, fontes e ícones
+│       ├── logo.py             # desenho vetorial do logo (o cachorro Fabrício)
+│       ├── tema.py             # cores, fontes e ícones
+│       └── assets/
+│           └── brasao_uesc.png # brasão da UESC
 ├── dados/                      # arquivos de dados (criados ao usar o sistema)
-├── docs/
+├── docs/                       # logo em PNG e SVG
 └── tests/
 ```
 

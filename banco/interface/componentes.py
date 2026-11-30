@@ -1,12 +1,16 @@
 """Componentes visuais reutilizáveis (botões, campos, cartões, avisos) e animações."""
 import math
+import os
 import re
 import time
 import tkinter as tk
 import tkinter.font as tkfont
 from decimal import Decimal
 
+from banco.interface import logo
 from banco.interface.tema import CORES, S, fonte, icone, misturar, moeda
+
+MARGEM_LOGO = 0.08  # espaço entre o cachorro e a borda do símbolo
 
 
 # ---------------------------------------------------------------- animação
@@ -83,7 +87,7 @@ _FONTES = {}
 
 def medir(fnt, texto) -> int:
     obj = _FONTES.get(fnt)
-    if obj is None:
+    if obj is None or obj._tk is not tk._default_root.tk:  # janela nova
         obj = _FONTES[fnt] = tkfont.Font(font=fnt)
     return obj.measure(texto)
 
@@ -747,26 +751,34 @@ def _fonte_px(px, peso="normal"):
     return (familia, -int(round(px)), peso)
 
 
-def desenhar_simbolo(cv, x, y, d, cor_fundo, cor_traco, tags=()):
-    """Símbolo do banco: um "F" dentro de um anel aberto, como um relógio de 24h."""
-    retangulo_arredondado(cv, x, y, x + d, y + d, d * 0.28, fill=cor_fundo,
-                          outline=cor_fundo, tags=tags)
-    cx, cy, r = x + d / 2, y + d / 2, d * 0.33
-    espessura = max(2, d * 0.075)
-    cv.create_arc(cx - r, cy - r, cx + r, cy + r, start=70, extent=290, style="arc",
-                  outline=cor_traco, width=espessura, tags=tags)
-    # ponto no fim do anel, como o ponteiro marcando a hora
-    px, py = cx + r * math.cos(math.radians(70)), cy - r * math.sin(math.radians(70))
-    pr = espessura * 0.95
-    cv.create_oval(px - pr, py - pr, px + pr, py + pr, fill=cor_traco, outline="",
-                   tags=tags)
-    cv.create_text(cx, cy + d * 0.01, text="F", font=_fonte_px(d * 0.40, "bold"),
-                   fill=cor_traco, tags=tags)
+def desenhar_simbolo(cv, x, y, d, cor_fundo, cor_traco, tags=(), externo=None):
+    """Símbolo do banco: o cachorro Fabrício dentro de um quadrado arredondado."""
+    img = imagem_logo(cv, int(round(d)), cor_fundo, cor_traco, externo or cv.cget("bg"))
+    cv.create_image(x, y, image=img, anchor="nw", tags=tags)
 
 
-def desenhar_marca(cv, x, y_meio, d, cor_fundo, cor_traco, cor_nome, cor_sub, tags=()):
-    """Símbolo + nome "Fabrício" com "BANCO 24H" espaçado embaixo."""
-    desenhar_simbolo(cv, x, y_meio - d / 2, d, cor_fundo, cor_traco, tags)
+_LOGOS = {}
+
+
+def imagem_logo(widget, tamanho, cor_fundo, cor_traco, externo):
+    """Imagem do símbolo com bordas suavizadas (guardada em cache)."""
+    chave = (tamanho, cor_fundo, cor_traco, externo)
+    img = _LOGOS.get(chave)
+    if img is None or img.tk is not widget.tk:  # cache de outra janela já fechada
+        pixels = logo.rasterizar(tamanho, cor_traco, cor_fundo, margem=MARGEM_LOGO,
+                                 externo=externo)
+        img = tk.PhotoImage(master=widget, width=tamanho, height=tamanho)
+        for yy, linha in enumerate(pixels):
+            img.put("{" + " ".join("#%02x%02x%02x" % c for c in linha) + "}", to=(0, yy))
+        _LOGOS[chave] = img
+    return img
+
+
+def desenhar_marca(cv, x, y_meio, d, cor_fundo, cor_traco, cor_nome, cor_sub, tags=(),
+                   externo=None):
+    """Símbolo + nome "Fabrício" com "BANCO 24H" espaçado embaixo.
+    `externo` é a cor atrás do símbolo (para suavizar os cantos)."""
+    desenhar_simbolo(cv, x, y_meio - d / 2, d, cor_fundo, cor_traco, tags, externo)
     tx = x + d + d * 0.28
     cv.create_text(tx - d * 0.02, y_meio + d * 0.12, anchor="sw", text="Fabrício",
                    fill=cor_nome, font=_fonte_px(d * 0.56, "bold"), tags=tags)
@@ -778,42 +790,87 @@ def desenhar_marca(cv, x, y_meio, d, cor_fundo, cor_traco, cor_nome, cor_sub, ta
 
 def icone_janela(raiz, tamanho=64):
     """Gera o ícone da janela (símbolo do banco) pixel a pixel."""
-    vermelho, branco = CORES["primaria"], "#FFFFFF"
+    pixels = logo.rasterizar(tamanho, "#FFFFFF", CORES["primaria"], margem=MARGEM_LOGO)
     img = tk.PhotoImage(master=raiz, width=tamanho, height=tamanho)
-    n, raio = tamanho, tamanho * 0.28
-    c = n / 2
-    r_anel, esp = n * 0.33, n * 0.08
-    linhas = []
-    for yy in range(n):
-        cores = []
-        for xx in range(n):
-            px, py = xx + .5, yy + .5
-            # fora dos cantos arredondados -> transparente (marcado com None)
-            dx = max(raio - px, 0, px - (n - raio))
-            dy = max(raio - py, 0, py - (n - raio))
-            if dx * dx + dy * dy > raio * raio:
-                cores.append(None)
-                continue
-            cor = vermelho
-            dist = math.hypot(px - c, py - c)
-            ang = math.degrees(math.atan2(c - py, px - c)) % 360
-            if abs(dist - r_anel) <= esp / 2 and not (0 < ang < 70):
-                cor = branco
-            # letra F: haste vertical + traço de cima + traço do meio
-            topo, base = c - n * 0.15, c + n * 0.15
-            esq = c - n * 0.07
-            if topo <= py <= base and esq <= px <= esq + esp:
-                cor = branco
-            if topo <= py <= topo + esp and esq <= px <= c + n * 0.10:
-                cor = branco
-            meio = c - esp / 2
-            if meio <= py <= meio + esp and esq <= px <= c + n * 0.06:
-                cor = branco
-            cores.append(cor)
-        linhas.append(cores)
-    for yy, cores in enumerate(linhas):
-        img.put("{" + " ".join(c or vermelho for c in cores) + "}", to=(0, yy))
-        for xx, cor in enumerate(cores):
+    for yy, linha in enumerate(pixels):
+        img.put("{" + " ".join("#%02x%02x%02x" % (c or (0, 0, 0)) for c in linha) + "}",
+                to=(0, yy))
+        for xx, cor in enumerate(linha):
             if cor is None:
                 img.transparency_set(xx, yy, True)
     return img
+
+
+# ---------------------------------------------------------------- brasão da UESC
+PASTA_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+ARQUIVO_BRASAO = os.path.join(PASTA_ASSETS, "brasao_uesc.png")
+_BRASOES = {}
+
+
+def imagem_brasao(widget, altura, fundo):
+    """Brasão da UESC reduzido para `altura` pixels, com bordas suaves sobre a
+    cor `fundo`. Devolve None se o arquivo assets/brasao_uesc.png não existir."""
+    chave = (altura, fundo)
+    if chave in _BRASOES:
+        img = _BRASOES[chave]
+        if img is None or img.tk is widget.tk:
+            return img
+    img = None
+    if os.path.exists(ARQUIVO_BRASAO):
+        try:
+            img = _reduzir_imagem(widget, ARQUIVO_BRASAO, altura, fundo)
+        except tk.TclError:
+            img = None
+    _BRASOES[chave] = img
+    return img
+
+
+def _reduzir_imagem(widget, caminho, altura, fundo):
+    """Reduz uma imagem PNG fazendo a média dos pixels (fica bem mais nítida
+    que o subsample do Tk) e mistura a transparência com a cor de fundo."""
+    original = tk.PhotoImage(master=widget, file=caminho)
+    w, h = original.width(), original.height()
+    altura = min(altura, h)
+    largura = max(1, round(w * altura / h))
+    chamar = widget.tk.call
+    fr, fg, fb = (int(fundo[i:i + 2], 16) for i in (1, 3, 5))
+    soma = [[[0.0, 0.0, 0.0, 0.0, 0] for _ in range(largura)] for _ in range(altura)]
+    for y in range(h):
+        linha = soma[min(altura - 1, y * altura // h)]
+        for x in range(w):
+            r, g, b, a = chamar(original, "get", x, y, "-withalpha")
+            celula = linha[min(largura - 1, x * largura // w)]
+            celula[0] += r * a
+            celula[1] += g * a
+            celula[2] += b * a
+            celula[3] += a
+            celula[4] += 1
+    reduzida = tk.PhotoImage(master=widget, width=largura, height=altura)
+    for y, linha in enumerate(soma):
+        cores = []
+        for r, g, b, a, n in linha:
+            alfa = a / (255 * n) if n else 0
+            if a:
+                r, g, b = r / a, g / a, b / a
+            cores.append("#%02x%02x%02x" % (round(fr + (r - fr) * alfa),
+                                            round(fg + (g - fg) * alfa),
+                                            round(fb + (b - fb) * alfa)))
+        reduzida.put("{" + " ".join(cores) + "}", to=(0, y))
+    return reduzida
+
+
+class SeloInstitucional(tk.Frame):
+    """Brasão da UESC + nome da universidade, para mostrar a origem do projeto."""
+
+    def __init__(self, master, altura_brasao=64):
+        super().__init__(master, bg=master.cget("bg"))
+        img = imagem_brasao(self, S(altura_brasao), self.cget("bg"))
+        if img is not None:
+            tk.Label(self, image=img, bg=self.cget("bg"), bd=0).pack(side="left",
+                                                                  padx=(0, S(12)))
+        textos = tk.Frame(self, bg=self.cget("bg"))
+        textos.pack(side="left")
+        rotulo(textos, "Universidade Estadual de Santa Cruz", 10, "semi",
+               cor=CORES["texto_suave"]).pack(anchor="w")
+        rotulo(textos, "UESC · Projeto acadêmico", 9, cor=CORES["texto_fraco"]).pack(
+            anchor="w", pady=(S(2), 0))
