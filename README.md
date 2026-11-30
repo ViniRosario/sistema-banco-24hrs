@@ -1,1 +1,103 @@
-# Sistema de Banco 24H
+# UESC-Banco 24h
+
+Sistema bancário de autoatendimento feito em Python com interface gráfica em Tkinter.
+Permite abrir conta, entrar com CPF e senha, consultar saldo, depositar, sacar,
+transferir entre contas, ver o extrato e alterar a senha.
+
+## Requisitos
+
+- **Python 3.8 ou mais novo**, com o **Tkinter**, que já vem junto no Windows e no macOS
+- Nenhuma biblioteca externa: não precisa de `pip install`
+
+Para conferir se o Python e o Tkinter estão instalados:
+
+```bash
+python --version
+python -m tkinter
+```
+
+O segundo comando abre uma janelinha de teste. Se der erro no Linux, instale o Tkinter:
+
+```bash
+sudo apt install python3-tk      # Ubuntu / Debian
+sudo dnf install python3-tkinter # Fedora
+```
+
+> No macOS e no Linux, talvez o comando seja `python3` em vez de `python`.
+
+## Como rodar
+
+1. Clone o repositório e entre na pasta:
+
+   ```bash
+   git clone https://github.com/ViniRosario/sistema-banco-24hrs.git
+   cd sistema-banco-24hrs
+   ```
+
+2. Rode o arquivo principal **a partir da raiz do projeto**:
+
+   ```bash
+   python main.py
+   ```
+
+A janela do UESC-Banco 24h vai abrir na tela de login.
+
+> **Importante:** rode sempre o `main.py`. Se você executar direto um arquivo de dentro
+> da pasta `banco/` (por exemplo o `app.py`), aparece o erro
+> `ModuleNotFoundError: No module named 'banco'`.
+
+No VS Code, também dá para abrir o `main.py` e clicar no botão ▶ (Run Python File),
+desde que a pasta aberta no VS Code seja a raiz do projeto.
+
+## Primeiro uso
+
+1. Na tela de login, clique em **Abrir uma conta**.
+2. Preencha CPF, nome e senha (mínimo de 4 caracteres). O celular é opcional.
+   O CPF precisa ser válido, porque o sistema confere os dígitos verificadores.
+   Para testar, você pode usar:
+   - `529.982.247-25`
+   - `111.444.777-35`
+3. Anote o número da conta gerado (as contas começam em **1001**).
+4. Volte ao login e entre com o CPF e a senha.
+
+Para testar transferências, crie duas contas e transfira de uma para a outra usando o
+número da conta de destino.
+
+## Onde ficam os dados
+
+Os clientes e as contas são salvos automaticamente em `dados/clientes.pkl` e
+`dados/contas.pkl`. Esses arquivos não vão para o Git (estão no `.gitignore`), então
+cada computador tem os próprios dados.
+
+Para **começar do zero**, feche o programa e apague esses dois arquivos.
+
+## Estrutura do projeto
+
+```
+sistema-banco-24h/
+├── main.py                     # ponto de entrada: python main.py
+├── banco/
+│   ├── banco24h.py             # regras do banco (casos de uso)
+│   ├── modelos/
+│   │   ├── cliente.py          # Cliente: CPF, nome, telefone, senha com hash
+│   │   ├── conta.py            # Conta: saldo, depósito, saque, transferência
+│   │   └── movimentacao.py     # Transacao: cada linha do extrato
+│   ├── persistencia/
+│   │   └── repositorio.py      # salva e carrega os dados em arquivos .pkl
+│   └── interface/
+│       ├── app.py              # telas (login, cadastro, início, operações...)
+│       ├── componentes.py      # botões, campos, cartões, animações
+│       └── tema.py             # cores, fontes e ícones
+├── dados/                      # arquivos de dados (criados ao usar o sistema)
+├── docs/
+└── tests/
+```
+
+## Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| `No module named 'banco'` | Rode `python main.py` a partir da raiz do projeto. |
+| `No module named 'tkinter'` | Instale o Tkinter (veja [Requisitos](#requisitos)). |
+| Erro ao abrir depois de atualizar o projeto (`pickle`, `AttributeError`, `ModuleNotFoundError: No module named 'conta'`) | Os dados antigos são de uma versão anterior. Apague `dados/clientes.pkl` e `dados/contas.pkl`. |
+| Ícones aparecem como símbolos simples | Normal no macOS e no Linux: os ícones usam uma fonte que só existe no Windows. |
