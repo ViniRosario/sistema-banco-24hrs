@@ -4,6 +4,16 @@ Sistema bancário de autoatendimento feito em Python com interface gráfica em T
 Permite abrir conta, entrar com CPF e senha, consultar saldo, depositar, sacar,
 transferir entre contas, ver o extrato e alterar a senha.
 
+Projeto acadêmico desenvolvido na **UESC (Universidade Estadual de Santa Cruz)**.
+
+## Integrantes
+
+- José Vinícius Jesus do Rosário
+- Matheus Santiago Dutra
+- Davi Araujo Faria Alves
+- Paulo Vitor Sa de Pinho Figueiredo
+- Kaio Vitor de Oliveira Fidelis
+
 ## Requisitos
 
 - **Python 3.8 ou mais novo**, com o **Tkinter**, que já vem junto no Windows e no macOS

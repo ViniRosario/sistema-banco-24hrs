@@ -1,0 +1,96 @@
+==============================================================
+                 BANCO FABRÍCIO - BANCO 24H
+     Projeto acadêmico - UESC (Universidade Estadual de Santa Cruz)
+==============================================================
+
+INTEGRANTES
+-----------
+- José Vinícius Jesus do Rosário
+- Matheus Santiago Dutra
+- Davi Araujo Faria Alves
+- Paulo Vitor Sa de Pinho Figueiredo
+- Kaio Vitor de Oliveira Fidelis
+
+
+SOBRE O PROJETO
+---------------
+Sistema bancário de autoatendimento em Python, com interface gráfica
+em Tkinter. Funcionalidades:
+
+  - Abrir conta (cadastro com CPF, nome, celular e senha)
+  - Entrar com CPF e senha
+  - Consultar saldo
+  - Depositar e sacar
+  - Transferir entre contas (mostra o nome do titular antes de confirmar)
+  - Extrato com filtro de entradas e saídas
+  - Alterar a senha
+
+Os dados ficam salvos no próprio computador, na pasta "dados".
+As senhas são guardadas com hash (PBKDF2), nunca em texto puro.
+
+
+REQUISITOS
+----------
+  - Python 3.8 ou mais novo (https://www.python.org/downloads/)
+  - Nenhuma biblioteca extra: o Tkinter já vem com o Python no
+    Windows e no macOS. Não precisa de "pip install".
+
+  No Linux, se o Tkinter não estiver instalado:
+      sudo apt install python3-tk
+
+
+COMO EXECUTAR
+-------------
+  1. Extraia o arquivo .zip.
+  2. Abra um terminal (Prompt de Comando ou PowerShell no Windows)
+     dentro da pasta extraída, onde está o arquivo main.py.
+     Dica no Windows: abra a pasta no Explorador de Arquivos, clique
+     na barra de endereço, digite cmd e aperte Enter.
+  3. Rode:
+
+         python main.py
+
+     (No macOS/Linux pode ser: python3 main.py)
+
+  IMPORTANTE: execute sempre o main.py, a partir da pasta principal.
+  Rodar diretamente um arquivo de dentro da pasta "banco" causa o
+  erro "No module named 'banco'".
+
+
+PRIMEIRO USO
+------------
+  1. Na tela de login, clique em "Abrir uma conta".
+  2. Preencha os dados. O CPF precisa ser válido (o sistema confere
+     os dígitos). CPFs válidos para teste:
+         529.982.247-25
+         111.444.777-35
+  3. Anote o número da conta gerado (as contas começam em 1001).
+  4. Entre com o CPF e a senha cadastrados.
+
+  Para testar transferências, crie duas contas e transfira de uma
+  para a outra usando o número da conta de destino.
+
+  Para começar do zero, apague os arquivos clientes.pkl e contas.pkl
+  da pasta "dados".
+
+
+TESTES AUTOMATIZADOS
+--------------------
+  O projeto tem 101 testes (pasta "tests"). Para rodar:
+
+         python -m unittest -v
+
+  Os testes usam pastas temporárias e não alteram os dados salvos.
+
+
+ORGANIZAÇÃO DO CÓDIGO
+---------------------
+  main.py                       Ponto de entrada do programa
+  banco/banco24h.py             Regras do banco (casos de uso)
+  banco/modelos/                Classes Cliente, Conta e Transacao
+  banco/persistencia/           Gravação dos dados em arquivos
+  banco/interface/              Telas, componentes visuais e logo
+  tests/                        Testes automatizados
+  docs/                         Logo do banco em PNG e SVG
+
+  Mais detalhes no arquivo README.md.
