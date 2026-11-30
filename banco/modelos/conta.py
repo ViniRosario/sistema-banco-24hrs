@@ -1,0 +1,64 @@
+"""Classe Conta do UESC-Banco 24h."""
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
+from typing import List
+
+from banco.modelos.movimentacao import Transacao
+
+
+class ErroOperacao(Exception):
+    """Erro nas regras das operações (valor inválido, etc.)."""
+
+
+class SaldoInsuficiente(ErroOperacao):
+    pass
+
+
+def _dinheiro(valor) -> Decimal:
+    v = Decimal(str(valor)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if v <= 0:
+        raise ErroOperacao("O valor deve ser maior que zero.")
+    return v
+
+
+class Conta:
+    AGENCIA = "0001"
+
+    def __init__(self, numero: int, cpf_titular: str):
+        self.numero = numero
+        self.cpf_titular = cpf_titular
+        self.saldo = Decimal("0.00")
+        self.transacoes: List[Transacao] = []
+        self.data_abertura = datetime.now()
+
+    def _registrar(self, tipo: str, valor: Decimal, descricao: str = "") -> None:
+        self.transacoes.append(Transacao(tipo, valor, self.saldo, descricao))
+
+    def depositar(self, valor) -> None:
+        v = _dinheiro(valor)
+        self.saldo += v
+        self._registrar("DEPÓSITO", v)
+
+    def sacar(self, valor) -> None:
+        v = _dinheiro(valor)
+        if v > self.saldo:
+            raise SaldoInsuficiente("Saldo insuficiente.")
+        self.saldo -= v
+        self._registrar("SAQUE", v)
+
+    def transferir(self, destino: "Conta", valor) -> None:
+        if destino.numero == self.numero:
+            raise ErroOperacao("Não é possível transferir para a mesma conta.")
+        v = _dinheiro(valor)
+        if v > self.saldo:
+            raise SaldoInsuficiente("Saldo insuficiente.")
+        self.saldo -= v
+        self._registrar("TRANSF. ENVIADA", v, f"para conta {destino.numero}")
+        destino.saldo += v
+        destino._registrar("TRANSF. RECEBIDA", v, f"da conta {self.numero}")
+
+    def extrato(self, ultimas: int = None) -> List[Transacao]:
+        return self.transacoes[-ultimas:] if ultimas else list(self.transacoes)
+
+    def __str__(self) -> str:
+        return f"Ag. {self.AGENCIA} / Conta {self.numero} - saldo R$ {self.saldo:.2f}"

@@ -3,9 +3,10 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import List, Optional, Tuple
 
-from cliente import Cliente
-from conta import Conta, ErroOperacao, Transacao
-from persistencia import Persistencia
+from banco.modelos.cliente import Cliente
+from banco.modelos.conta import Conta, ErroOperacao
+from banco.modelos.movimentacao import Transacao
+from banco.persistencia.repositorio import Persistencia
 
 
 class ErroAutenticacao(ErroOperacao):
@@ -45,6 +46,15 @@ class Banco24H:
         if conta is None:
             raise ErroOperacao("Conta não encontrada.")
         return conta
+
+    def nome_titular(self, numero: int) -> Optional[str]:
+        """Nome do dono da conta (usado para confirmar o destino de uma
+        transferência), ou None se a conta não existir."""
+        conta = self.db.contas.obter(numero)
+        if conta is None:
+            return None
+        cliente = self.db.clientes.obter(conta.cpf_titular)
+        return cliente.nome if cliente else None
 
     # caso de uso: cadastrar-se (abrir conta)
     def cadastrar_cliente(self, cpf: str, nome: str, senha: str,
