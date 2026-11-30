@@ -1,4 +1,4 @@
-"""Classe Cliente do UESC-Banco 24h."""
+"""Classe Cliente do Banco Fabrício."""
 import hashlib
 import hmac
 import os

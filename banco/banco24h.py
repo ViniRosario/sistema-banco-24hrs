@@ -1,4 +1,4 @@
-"""Regras do UESC-Banco 24h: cada método é um caso de uso."""
+"""Regras do Banco Fabrício: cada método é um caso de uso."""
 import re
 from decimal import Decimal, InvalidOperation
 from typing import List, Optional, Tuple

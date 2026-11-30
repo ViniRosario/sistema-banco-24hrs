@@ -1,4 +1,4 @@
-# UESC-Banco 24h
+# Banco Fabrício
 
 Sistema bancário de autoatendimento feito em Python com interface gráfica em Tkinter.
 Permite abrir conta, entrar com CPF e senha, consultar saldo, depositar, sacar,
@@ -40,7 +40,7 @@ sudo dnf install python3-tkinter # Fedora
    python main.py
    ```
 
-A janela do UESC-Banco 24h vai abrir na tela de login.
+A janela do Banco Fabrício vai abrir na tela de login.
 
 > **Importante:** rode sempre o `main.py`. Se você executar direto um arquivo de dentro
 > da pasta `banco/` (por exemplo o `app.py`), aparece o erro
@@ -70,6 +70,32 @@ Os clientes e as contas são salvos automaticamente em `dados/clientes.pkl` e
 cada computador tem os próprios dados.
 
 Para **começar do zero**, feche o programa e apague esses dois arquivos.
+
+## Testes automatizados
+
+Os testes ficam na pasta `tests/` e usam o `unittest`, que já vem com o Python.
+Para rodar todos, a partir da raiz do projeto:
+
+```bash
+python -m unittest -v
+```
+
+Para rodar só um arquivo:
+
+```bash
+python -m unittest tests.test_banco24h -v
+```
+
+| Arquivo | O que testa |
+|---|---|
+| `test_cliente.py` | validação e formatação de CPF e telefone, senha com hash |
+| `test_conta.py` | depósito, saque, transferência, extrato e arredondamento |
+| `test_repositorio.py` | gravação e leitura dos arquivos `.pkl` |
+| `test_banco24h.py` | casos de uso: cadastro, login, operações, alteração de senha e dados salvos após reiniciar |
+| `test_interface.py` | formatação de valores na tela e um teste que abre a janela e percorre todas as telas |
+
+Os testes usam pastas temporárias, então **não mexem nos seus dados** em `dados/`.
+O teste que abre a janela é pulado automaticamente em computadores sem tela.
 
 ## Estrutura do projeto
 

@@ -748,7 +748,7 @@ def _fonte_px(px, peso="normal"):
 
 
 def desenhar_simbolo(cv, x, y, d, cor_fundo, cor_traco, tags=()):
-    """Símbolo do banco: um "U" dentro de um anel aberto, como um relógio de 24h."""
+    """Símbolo do banco: um "F" dentro de um anel aberto, como um relógio de 24h."""
     retangulo_arredondado(cv, x, y, x + d, y + d, d * 0.28, fill=cor_fundo,
                           outline=cor_fundo, tags=tags)
     cx, cy, r = x + d / 2, y + d / 2, d * 0.33
@@ -760,15 +760,15 @@ def desenhar_simbolo(cv, x, y, d, cor_fundo, cor_traco, tags=()):
     pr = espessura * 0.95
     cv.create_oval(px - pr, py - pr, px + pr, py + pr, fill=cor_traco, outline="",
                    tags=tags)
-    cv.create_text(cx, cy + d * 0.01, text="U", font=_fonte_px(d * 0.40, "bold"),
+    cv.create_text(cx, cy + d * 0.01, text="F", font=_fonte_px(d * 0.40, "bold"),
                    fill=cor_traco, tags=tags)
 
 
 def desenhar_marca(cv, x, y_meio, d, cor_fundo, cor_traco, cor_nome, cor_sub, tags=()):
-    """Símbolo + nome "UESC" com "BANCO 24H" espaçado embaixo."""
+    """Símbolo + nome "Fabrício" com "BANCO 24H" espaçado embaixo."""
     desenhar_simbolo(cv, x, y_meio - d / 2, d, cor_fundo, cor_traco, tags)
     tx = x + d + d * 0.28
-    cv.create_text(tx - d * 0.02, y_meio + d * 0.12, anchor="sw", text="UESC",
+    cv.create_text(tx - d * 0.02, y_meio + d * 0.12, anchor="sw", text="Fabrício",
                    fill=cor_nome, font=_fonte_px(d * 0.56, "bold"), tags=tags)
     sub = cv.create_text(tx, y_meio + d * 0.12, anchor="nw",
                          text="\u2009".join("BANCO 24H"), fill=cor_sub,
@@ -799,12 +799,15 @@ def icone_janela(raiz, tamanho=64):
             ang = math.degrees(math.atan2(c - py, px - c)) % 360
             if abs(dist - r_anel) <= esp / 2 and not (0 < ang < 70):
                 cor = branco
-            # letra U
-            topo, base, meia = c - n * 0.13, c + n * 0.03, n * 0.095
-            if topo <= py <= base and (abs(px - (c - meia)) <= esp / 2 or
-                                       abs(px - (c + meia)) <= esp / 2):
+            # letra F: haste vertical + traço de cima + traço do meio
+            topo, base = c - n * 0.15, c + n * 0.15
+            esq = c - n * 0.07
+            if topo <= py <= base and esq <= px <= esq + esp:
                 cor = branco
-            if py > base and abs(math.hypot(px - c, py - base) - meia) <= esp / 2:
+            if topo <= py <= topo + esp and esq <= px <= c + n * 0.10:
+                cor = branco
+            meio = c - esp / 2
+            if meio <= py <= meio + esp and esq <= px <= c + n * 0.06:
                 cor = branco
             cores.append(cor)
         linhas.append(cores)

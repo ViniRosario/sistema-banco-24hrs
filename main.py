@@ -1,4 +1,4 @@
-# Para abrir o UESC-Banco 24h, execute este arquivo: python main.py
+# Para abrir o Banco Fabrício, execute este arquivo: python main.py
 from banco.banco24h import Banco24H
 from banco.interface.app import App
 

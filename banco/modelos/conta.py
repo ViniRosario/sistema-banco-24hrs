@@ -1,4 +1,4 @@
-"""Classe Conta do UESC-Banco 24h."""
+"""Classe Conta do Banco Fabrício."""
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List

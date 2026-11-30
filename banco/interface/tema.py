@@ -1,4 +1,4 @@
-"""Tema visual do UESC-Banco 24h: cores, fontes, ícones e escala (DPI)."""
+"""Tema visual do Banco Fabrício: cores, fontes, ícones e escala (DPI)."""
 import sys
 import tkinter.font as tkfont
 

@@ -1,4 +1,4 @@
-"""Classe Transacao (movimentação de conta) do UESC-Banco 24h."""
+"""Classe Transacao (movimentação de conta) do Banco Fabrício."""
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal

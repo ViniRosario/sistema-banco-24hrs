@@ -1,4 +1,4 @@
-"""Persistência do UESC-Banco 24h: salva os dados em arquivos pickle."""
+"""Persistência do Banco Fabrício: salva os dados em arquivos pickle."""
 import os
 import pickle
 import tempfile

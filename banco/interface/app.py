@@ -1,4 +1,4 @@
-"""Interface gráfica (Tkinter) do UESC-Banco 24h."""
+"""Interface gráfica (Tkinter) do Banco Fabrício."""
 import re
 import tkinter as tk
 from datetime import date, datetime, timedelta
@@ -144,7 +144,7 @@ class PainelMarca(tk.Canvas):
                              font=fonte(10), fill="#FFFFFF")
             y += S(38)
         self.create_text(p, h - p + S(10), anchor="sw", font=fonte(9), fill="#FFC2CC",
-                         text=f"© {date.today().year} UESC-Banco 24h  ·  Ambiente seguro")
+                         text=f"© {date.today().year} Banco Fabrício  ·  Ambiente seguro")
 
 
 class TelaEntrada(tk.Frame):
@@ -324,7 +324,7 @@ class TelaCadastro(TelaEntrada):
         limpar(f)
         CirculoSucesso(f).pack(pady=(0, S(18)))
         rotulo(f, "Conta criada com sucesso!", 20, "bold").pack()
-        msg = rotulo(f, f"Bem-vindo(a) ao UESC-Banco 24h, {primeiro_nome}. "
+        msg = rotulo(f, f"Bem-vindo(a) ao Banco Fabrício, {primeiro_nome}. "
                         "Anote os dados da sua conta:", 11, cor=CORES["texto_suave"],
                      justify="center", wraplength=S(400))
         msg.pack(pady=(S(6), 0))
@@ -528,7 +528,7 @@ class CartaoSaldo(tk.Canvas):
                          text=ic, font=fi, fill="#FFFFFF", tags="olho")
         ds = S(28)
         desenhar_simbolo(self, w - p - ds, y_rot - ds / 2, ds, "#FFFFFF", CORES["primaria"])
-        self.create_text(w - p - ds - S(10), y_rot, anchor="e", text="UESC",
+        self.create_text(w - p - ds - S(10), y_rot, anchor="e", text="Fabrício",
                          fill="#FFFFFF", font=fonte(11, "bold"))
         self.create_text(p, h * 0.45, anchor="w", text="", fill="#FFFFFF",
                          font=fonte(30, "bold"), tags="valor")
@@ -773,7 +773,7 @@ class PaginaOperacao(Pagina):
 class PaginaTransferencia(Pagina):
     def __init__(self, master, tela):
         super().__init__(master, tela, "Transferir",
-                         "Envie dinheiro para outra conta do UESC-Banco.")
+                         "Envie dinheiro para outra conta do Banco Fabrício.")
         self.dados = {"destino": "", "valor": ""}
         self.cartao, self.resumo = self.duas_colunas()
         self._formulario()
@@ -905,7 +905,7 @@ class PaginaTransferencia(Pagina):
         rotulo(c, "Saldo disponível", 10, cor=CORES["texto_suave"]).pack(anchor="w")
         rotulo(c, moeda(self.saldo), 22, "bold").pack(anchor="w", pady=(S(2), S(18)))
         for nome_icone, titulo, texto in (
-                ("relogio", "Na hora", "Transferências entre contas do UESC-Banco "
+                ("relogio", "Na hora", "Transferências entre contas do Banco Fabrício "
                                        "caem imediatamente."),
                 ("cartao", "Sem tarifas", "Você não paga nada para transferir."),
                 ("escudo", "Mais segurança", "Confira o nome do titular antes de "
@@ -1020,7 +1020,7 @@ class PaginaPerfil(Pagina):
         textos = tk.Frame(topo, bg=CORES["superficie"])
         textos.pack(side="left", padx=(S(16), 0))
         rotulo(textos, nome_curto(cli.nome), 15, "semi").pack(anchor="w")
-        rotulo(textos, "Cliente UESC-Banco 24h", 10, cor=CORES["texto_suave"]).pack(anchor="w")
+        rotulo(textos, "Cliente Banco Fabrício", 10, cor=CORES["texto_suave"]).pack(anchor="w")
         linha_info(c, "Nome completo", cli.nome)
         linha_info(c, "CPF", cli.cpf)
         linha_info(c, "Celular", cli.telefone or "Não informado")
@@ -1082,7 +1082,7 @@ class App(tk.Tk):
         self.conta_num = None
         self.saldo_oculto = False
         self.ultimo_saldo_exibido = None
-        self.title("UESC-Banco 24h")
+        self.title("Banco Fabrício")
         self._icone = icone_janela(self)
         self.iconphoto(True, self._icone)
         self.configure(bg=CORES["fundo"])
